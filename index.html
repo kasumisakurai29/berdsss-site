@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BERDSSS — Night Forest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #02040a;
+    font-family: Arial, sans-serif;
+    color: #d9ecff;
+  }
+
+  /* Фон Night Forest */
+  .bg {
+    position: fixed;
+    inset: -6%;
+    background-image: url('bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    will-change: transform;
+    animation: slowMove 26s ease-in-out infinite alternate;
+    z-index: 0;
+    filter: contrast(1.06) brightness(1.03) saturate(1.05);
+  }
+
+  @keyframes slowMove {
+    0%   { transform: scale(1) translate(0, 0); }
+    100% { transform: scale(1.07) translate(-1%, 1%); }
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 22% 26%, rgba(160, 215, 255, 0.10), transparent 30%),
+      linear-gradient(to bottom, rgba(2, 5, 12, 0.35), rgba(2, 4, 10, 0.82));
+  }
+
+  canvas#fx {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.98);
+  }
+
+  /* ================= ГЛАВНЫЙ ЭКРАН ================= */
+  #hero-view {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 20px;
+  }
+
+  .discord-embed {
+    width: 760px;
+    max-width: 92vw;
+    background: transparent;
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    column-gap: 24px;
+    row-gap: 10px;
+    align-items: center;
+    text-align: left;
+    padding: 8px 4px;
+    animation: floatCard 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes floatCard {
+    0%   { transform: translateY(-5px); }
+    100% { transform: translateY(5px); }
+  }
+
+  .avatar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+  }
+
+  .avatar-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 20px;
+  }
+
+  .avatar-fallback {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 34px;
+    color: #d6ecff;
+    text-shadow: 0 0 12px rgba(120, 190, 255, 0.9);
+  }
+
+  .online-dot {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #35d46a;
+    border: 3px solid #071019;
+    box-shadow: 0 0 10px #35d46a;
+  }
+
+  .info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .server-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .server-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 30px;
+    letter-spacing: 1.5px;
+    background: linear-gradient(180deg, #ffffff 0%, #cde7ff 55%, #7ab2ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter:
+      drop-shadow(0 3px 0 #0c1c33)
+      drop-shadow(0 0 16px rgba(130, 200, 255, 0.65));
+  }
+
+  .server-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(12, 32, 56, 0.55);
+    border: 1px solid rgba(130, 200, 255, 0.55);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #cfeaff;
+    text-shadow: 0 0 8px rgba(120, 190, 255, 0.85);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 17px;
+    color: #c2dcf5;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  .stat-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+  .stat-dot.online { background: #35d46a; box-shadow: 0 0 8px #35d46a; }
+  .stat-dot.members { background: #9bbfe0; }
+
+  .games {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .game-tile {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: rgba(10, 24, 42, 0.6);
+    border: 1px solid rgba(130, 200, 255, 0.35);
+    box-shadow:
+      0 0 10px rgba(80, 170, 255, 0.18),
+      inset 0 0 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .game-tile .fire {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    font-size: 13px;
+    filter: drop-shadow(0 0 4px #ff7a18);
+  }
+
+  .click-hint {
+    margin-top: 34px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #9cc9ff;
+    text-shadow: 0 0 12px rgba(110, 190, 255, 0.8);
+    animation: pulseHint 2s ease-in-out infinite;
+    text-align: center;
+  }
+
+  @keyframes pulseHint {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  /* ================= ЭКРАН СТАТИСТИКИ ================= */
+  #stats-view {
+    display: flex;
+    flex-direction: column;
+    padding: 26px 34px;
+    overflow-y: auto;
+  }
+
+  .stats-topbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    justify-self: start;
+    cursor: pointer;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    color: #b8dcff;
+    background: rgba(10, 24, 42, 0.55);
+    border: 1px solid rgba(130, 200, 255, 0.4);
+    box-shadow: 0 0 14px rgba(80, 170, 255, 0.15);
+    transition: 0.2s;
+  }
+
+  .back-btn:hover {
+    color: #fff;
+    border-color: rgba(180, 235, 255, 0.85);
+    box-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+  }
+
+  .stats-top-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 26px;
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, #ffffff 0%, #cde7ff 55%, #7ab2ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter:
+      drop-shadow(0 3px 0 #0c1c33)
+      drop-shadow(0 0 18px rgba(130, 200, 255, 0.65));
+    text-align: center;
+  }
+
+  .stats-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 28px;
+    align-items: start;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .side-btn {
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    line-height: 1.5;
+    padding: 14px 16px;
+    border-radius: 12px;
+    color: #b8dcff;
+    background: rgba(8, 20, 38, 0.45);
+    border: 1px solid rgba(130, 200, 255, 0.3);
+    box-shadow: 0 0 14px rgba(80, 170, 255, 0.10);
+    transition: 0.2s;
+  }
+
+  .side-btn:hover {
+    border-color: rgba(170, 225, 255, 0.7);
+    box-shadow: 0 0 20px rgba(100, 190, 255, 0.4);
+    color: #fff;
+    transform: translateX(3px);
+  }
+
+  .side-btn.active {
+    color: #fff;
+    background: rgba(28, 68, 120, 0.65);
+    border-color: rgba(180, 235, 255, 0.85);
+    box-shadow: 0 0 24px rgba(100, 200, 255, 0.55);
+  }
+
+  .main-panel {
+    min-height: 360px;
+    background: rgba(6, 16, 30, 0.25);
+    border: 1px solid rgba(130, 200, 255, 0.22);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 0 30px rgba(50, 140, 255, 0.10);
+    backdrop-filter: blur(3px);
+  }
+
+  /* Подиум */
+  .podium-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .podium {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 22px;
+    padding-top: 20px;
+  }
+
+  .podium-card {
+    width: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .podium-card.center {
+    width: 200px;
+  }
+
+  .podium-avatar {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #1a3256, #071120);
+    border: 2px solid rgba(140, 210, 255, 0.7);
+    box-shadow: 0 0 20px rgba(90, 180, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 20px;
+    color: #d6ecff;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .podium-card.center .podium-avatar {
+    width: 92px;
+    height: 92px;
+    font-size: 24px;
+    border-color: rgba(190, 240, 255, 0.95);
+    box-shadow: 0 0 28px rgba(110, 210, 255, 0.75);
+  }
+
+  .podium-avatar img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  .podium-place {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #7ab2ff;
+    margin-bottom: 4px;
+  }
+
+  .podium-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e6f4ff;
+    text-shadow: 0 0 10px rgba(120, 200, 255, 0.5);
+    margin-bottom: 6px;
+  }
+
+  .podium-steps {
+    width: 100%;
+    background: rgba(16, 40, 74, 0.55);
+    border: 1px solid rgba(130, 200, 255, 0.35);
+    border-radius: 12px 12px 4px 4px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 0 16px rgba(80, 170, 255, 0.18);
+  }
+
+  .podium-card.center .podium-steps {
+    padding: 14px 10px;
+    background: rgba(26, 64, 116, 0.65);
+    border-color: rgba(170, 225, 255, 0.65);
+  }
+
+  .podium-val {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #9be7ff;
+  }
+
+  .podium-sub {
+    font-size: 11px;
+    color: #a9c7e6;
+  }
+
+  /* СПИСКИ С АВАТАРКАМИ */
+  .simple-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .simple-row {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(10, 24, 46, 0.45);
+    border: 1px solid rgba(130, 200, 255, 0.22);
+  }
+
+  .simple-rank {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: #7ab2ff;
+  }
+
+  .simple-who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .simple-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #1a3256, #071120);
+    border: 2px solid rgba(140, 210, 255, 0.55);
+    box-shadow: 0 0 12px rgba(90, 180, 255, 0.35);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: #d6ecff;
+  }
+
+  .simple-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .simple-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .simple-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #eaf6ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .simple-role {
+    font-size: 12px;
+    color: #9ab9d9;
+  }
+
+  .simple-val {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: #9be7ff;
+    text-shadow: 0 0 10px rgba(120, 210, 255, 0.5);
+  }
+
+  @media (max-width: 900px) {
+    #stats-view { padding: 16px; }
+    .stats-layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .sidebar {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    .side-btn {
+      flex: 1 1 45%;
+      text-align: center;
+    }
+    .podium {
+      gap: 10px;
+    }
+    .podium-card, .podium-card.center {
+      width: 32%;
+    }
+    .podium-avatar, .podium-card.center .podium-avatar {
+      width: 56px; height: 56px; font-size: 14px;
+    }
+    .discord-embed {
+      grid-template-columns: 72px 1fr;
+      column-gap: 14px;
+    }
+    .avatar-wrap { width: 70px; height: 70px; }
+    .server-name { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="vignette"></div>
+  <canvas id="fx"></canvas>
+
+  <!-- ================= ГЛАВНЫЙ ЭКРАН ================= -->
+  <div class="screen" id="hero-view">
+    <div class="discord-embed">
+      <div class="avatar-col">
+        <div class="avatar-wrap">
+          <div class="avatar-frame">
+            <img src="avatar.png" alt="BERDSSS"
+                 onerror="if(!this.dataset.t){this.dataset.t=1;this.src='avatar.jpg';}else if(this.dataset.t==1){this.dataset.t=2;this.src='avatar.jpeg';}else if(this.dataset.t==2){this.dataset.t=3;this.src='avatar.webp';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+            <div class="avatar-fallback" style="display:none;">B</div>
+          </div>
+          <span class="online-dot"></span>
+        </div>
+      </div>
+
+      <div class="info-col">
+        <div class="server-title">
+          <span class="server-name">BERDSSS</span>
+          <span class="server-badge">⚡ BERD</span>
+        </div>
+
+        <div class="stats-row">
+          <span><i class="stat-dot online"></i><span id="online-count">617</span> в сети</span>
+          <span><i class="stat-dot members"></i><span id="member-count">1596</span> участников</span>
+        </div>
+
+        <div class="games">
+          <div class="game-tile">🟩<span class="fire">🔥</span></div>
+          <div class="game-tile">⬜<span class="fire">🔥</span></div>
+          <div class="game-tile">🟧<span class="fire">🔥</span></div>
+          <div class="game-tile">🟥<span class="fire">🔥</span></div>
+          <div class="game-tile">🟢<span class="fire">🔥</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="click-hint">✦ НАЖМИТЕ В ЛЮБОМ МЕСТЕ, ЧТОБЫ ОТКРЫТЬ СТАТИСТИКУ ✦</div>
+  </div>
+
+  <!-- ================= ЭКРАН СТАТИСТИКИ ================= -->
+  <div class="screen hidden" id="stats-view">
+    <div class="stats-topbar">
+      <button class="back-btn" id="back-btn">← НАЗАД</button>
+      <div class="stats-top-title">BERDSSS</div>
+      <div></div>
+    </div>
+
+    <div class="stats-layout">
+      <div class="sidebar" id="sidebar"></div>
+      <div class="main-panel" id="main-panel"></div>
+    </div>
+  </div>
+
+<script src="stats.js"></script>
+<script>
+  /* ====== ФОНОВАЯ АНИМАЦИЯ ====== */
+  const canvas = document.getElementById('fx');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize() {
+    W = canvas.width = innerWidth;
+    H = canvas.height = innerHeight;
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  const stars = [];
+  for (let i = 0; i < 95; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.52,
+      r: Math.random() * 1.4 + 0.3,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 1.4 + 0.5
+    });
+  }
+
+  const spores = [];
+  for (let i = 0; i < 45; i++) {
+    spores.push({
+      x: Math.random() * W,
+      y: H * 0.45 + Math.random() * H * 0.55,
+      r: Math.random() * 2.4 + 0.8,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -(Math.random() * 0.35 + 0.05),
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() > 0.35 ? '110, 210, 255' : '180, 235, 255'
+    });
+  }
+
+  let shootingStar = null;
+  function maybeSpawnShootingStar() {
+    if (!shootingStar && Math.random() < 0.004) {
+      shootingStar = {
+        x: Math.random() * W * 0.6 + W * 0.1,
+        y: Math.random() * H * 0.25,
+        len: 130,
+        speed: 8.5,
+        alpha: 1
+      };
+    }
+  }
+
+  function loop(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    stars.forEach(s => {
+      const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 0.002 * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(215, 235, 255, ${alpha})`;
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(160, 210, 255, 0.9)';
+      ctx.fill();
+    });
+
+    spores.forEach(p => {
+      p.x += p.vx + Math.sin(t * 0.001 + p.phase) * 0.22;
+      p.y += p.vy + Math.cos(t * 0.0012 + p.phase) * 0.18;
+      if (p.y < H * 0.35) p.y = H + 10;
+      if (p.x < -20) p.x = W + 20;
+      if (p.x > W + 20) p.x = -20;
+
+      const glow = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.0028 + p.phase));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color}, ${glow * 0.75})`;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = `rgba(${p.color}, 0.95)`;
+      ctx.fill();
+    });
+
+    maybeSpawnShootingStar();
+    if (shootingStar) {
+      ctx.strokeStyle = `rgba(215, 240, 255, ${shootingStar.alpha})`;
+      ctx.lineWidth = 2;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#9fd4ff';
+      ctx.beginPath();
+      ctx.moveTo(shootingStar.x, shootingStar.y);
+      ctx.lineTo(shootingStar.x - shootingStar.len, shootingStar.y + shootingStar.len * 0.42);
+      ctx.stroke();
+      shootingStar.x += shootingStar.speed;
+      shootingStar.y += shootingStar.speed * 0.42;
+      shootingStar.alpha -= 0.014;
+      if (shootingStar.alpha <= 0) shootingStar = null;
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ====== ЖИВЫЕ ОНЛАЙН / УЧАСТНИКИ ====== */
+  const INVITE_CODE = 'RyA9jdwG5';
+
+  async function updateDiscordStats() {
+    try {
+      const res = await fetch(`https://discord.com/api/v10/invites/${INVITE_CODE}?with_counts=true`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (data.approximate_presence_count !== undefined) {
+        document.getElementById('online-count').textContent = data.approximate_presence_count;
+      }
+      if (data.approximate_member_count !== undefined) {
+        document.getElementById('member-count').textContent = data.approximate_member_count;
+      }
+    } catch (e) {
+      console.warn('Не удалось получить статистику Discord:', e);
+    }
+  }
+  updateDiscordStats();
+  setInterval(updateDiscordStats, 60000);
+
+  /* ====== ДАННЫЕ ИЗ stats.js ====== */
+  const S = window.SERVER_STATS || {};
+
+  const CATEGORIES = [
+    {
+      id: 'popular',
+      label: 'ПОПУЛЯРНЫЕ',
+      type: 'podium',
+      podium: (S.popular && S.popular.podium) ? S.popular.podium : [],
+      rest: (S.popular && S.popular.rest) ? S.popular.rest : []
+    },
+    {
+      id: 'owners',
+      label: 'ВЛАДЕЛЬЦЫ',
+      type: 'list',
+      items: S.owners || []
+    },
+    {
+      id: 'voice',
+      label: 'ТОП ПО ВОЙСУ',
+      type: 'list',
+      items: S.voice || []
+    },
+    {
+      id: 'messages',
+      label: 'ТОП ПО СООБЩЕНИЯМ',
+      type: 'list',
+      items: S.messages || []
+    },
+    {
+      id: 'events',
+      label: 'ИВЕНТЫ',
+      type: 'list',
+      items: S.events || []
+    }
+  ];
+
+  const heroView = document.getElementById('hero-view');
+  const statsView = document.getElementById('stats-view');
+  const sidebar = document.getElementById('sidebar');
+  const mainPanel = document.getElementById('main-panel');
+  const backBtn = document.getElementById('back-btn');
+
+  let currentCategory = CATEGORIES[0].id;
+
+  function openStats() {
+    heroView.classList.add('hidden');
+    statsView.classList.remove('hidden');
+    renderSidebar();
+    renderCategory(currentCategory);
+  }
+
+  function closeStats() {
+    statsView.classList.add('hidden');
+    heroView.classList.remove('hidden');
+  }
+
+  heroView.addEventListener('click', openStats);
+  backBtn.addEventListener('click', closeStats);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !statsView.classList.contains('hidden')) closeStats();
+  });
+
+  function renderSidebar() {
+    sidebar.innerHTML = '';
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'side-btn' + (cat.id === currentCategory ? ' active' : '');
+      btn.textContent = cat.label;
+      btn.addEventListener('click', () => {
+        currentCategory = cat.id;
+        renderSidebar();
+        renderCategory(cat.id);
+      });
+      sidebar.appendChild(btn);
+    });
+  }
+
+  function getInitial(name) {
+    return (name || '?').trim().charAt(0).toUpperCase();
+  }
+
+  function renderAvatar(avatar, name) {
+    const initial = getInitial(name);
+    if (avatar) {
+      return `<img src="${avatar}" alt="${name}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">`;
+    }
+    return initial;
+  }
+
+  function renderCategory(id) {
+    const cat = CATEGORIES.find(c => c.id === id);
+    if (!cat) return;
+
+    if (cat.type === 'podium') {
+      const podiumCards = cat.podium.map(p => `
+        <div class="podium-card ${p.place === 1 ? 'center' : ''}">
+          <div class="podium-avatar">${renderAvatar(p.avatar, p.name)}</div>
+          <div class="podium-place">#${p.place}</div>
+          <div class="podium-name">${p.name}</div>
+          <div class="podium-steps">
+            <div class="podium-val">${p.value}</div>
+            <div class="podium-sub">${p.sub || ''}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const restRows = (cat.rest || []).map((r, i) => {
+        const avatarHtml = renderAvatar(r.avatar, r.name);
+        return `
+          <li class="simple-row">
+            <span class="simple-rank">#${i + 4}</span>
+            <div class="simple-who">
+              <div class="simple-avatar">${avatarHtml}</div>
+              <div class="simple-text">
+                <span class="simple-name">${r.name}</span>
+                <span class="simple-role">${r.sub || ''}</span>
+              </div>
+            </div>
+            <span class="simple-val">${r.value}</span>
+          </li>
+        `;
+      }).join('');
+
+      mainPanel.innerHTML = `
+        <div class="podium-wrap">
+          <div class="podium">${podiumCards}</div>
+          ${restRows ? `<ul class="simple-list">${restRows}</ul>` : ''}
+        </div>
+      `;
+    } else {
+      const rows = (cat.items || []).map((it, i) => {
+        const avatarHtml = renderAvatar(it.avatar, it.name);
+        return `
+          <li class="simple-row">
+            <span class="simple-rank">#${i + 1}</span>
+            <div class="simple-who">
+              <div class="simple-avatar">${avatarHtml}</div>
+              <div class="simple-text">
+                <span class="simple-name">${it.name}</span>
+                <span class="simple-role">${it.role || ''}</span>
+              </div>
+            </div>
+            <span class="simple-val">${it.value}</span>
+          </li>
+        `;
+      }).join('');
+
+      mainPanel.innerHTML = `<ul class="simple-list">${rows}</ul>`;
+    }
+  }
+</script>
+</body>
+</html>
