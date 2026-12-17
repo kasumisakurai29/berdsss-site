@@ -1,13 +1,18 @@
 window.SERVER_STATS = {
   popular: {
     podium: [
-      { place: 2, name: 'x', value: '0', sub: 'очков активности', avatar: '' },
-      { place: 1, name: 'x', value: '0', sub: 'очков активности', avatar: '' },
-      { place: 3, name: 'x', value: '0', sub: 'очков активности', avatar: '' }
+      { place: 2, name: '!Романыч', value: '9 535', sub: 'очков активности', avatar: 'avatars/romanych.png' },
+      { place: 1, name: 'TAFI', value: '15 565', sub: 'очков активности', avatar: 'avatars/tafi.webp' },
+      { place: 3, name: '! Murmure', value: '8 070', sub: 'очков активности', avatar: 'avatars/murmure.png' }
     ],
     rest: [
-      { name: 'x', value: '0', sub: 'очков активности', avatar: '' },
-      { name: 'x', value: '0', sub: 'очков активности', avatar: '' }
+      { name: '! #Deepo', value: '7 275', sub: 'очков активности', avatar: 'avatars/111.ru.png' },
+      { name: 'Whyarkyt', value: '6 830', sub: 'очков активности', avatar: 'avatars/whyarkyt.png' },
+      { name: 'поплак', value: '6 655', sub: 'очков активности', avatar: 'avatars/poplak.jpg' },
+      { name: 'хевик', value: '6 010', sub: 'очков активности', avatar: 'avatars/heavenlyyzz.png' },
+      { name: '! H3IIR4ISER', value: '5 865', sub: 'очков активности', avatar: 'avatars/62_ez_62.jpg' },
+      { name: 'd0nK', value: '5 305', sub: 'очков активности', avatar: 'avatars/d0nk.png' },
+      { name: 'Chrome', value: '5 065', sub: 'очков активности', avatar: 'avatars/Chrome.jpg' },
     ]
   },
 
@@ -36,7 +41,19 @@ window.SERVER_STATS = {
     { name: 'sahur tun tun', role: 'сообщений в чате', value: '611', avatar: 'avatars/qrwks.jpg' }
   ],
 
-  events: [
-    { name: '', role: 'ближайшее событие', value: 'скоро', avatar: '' }
+    events: [
+    {
+      name: 'Ночной турнир',
+      role: 'ближайшее событие',
+      value: 'скоро',
+      info: {
+        date: '',
+        time: '',
+        format: '',
+        prize: '',
+        rules: 'Без читов и багов. Заходить в назначенное время.',
+        status: 'Регистрация скоро откроется'
+      }
+    }
   ]
 };

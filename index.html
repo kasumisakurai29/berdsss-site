@@ -25,14 +25,14 @@
     background-position: center;
     background-repeat: no-repeat;
     will-change: transform;
-    animation: slowMove 26s ease-in-out infinite alternate;
+    animation: slowMove 18s ease-in-out infinite alternate;
     z-index: 0;
     filter: contrast(1.06) brightness(1.03) saturate(1.05);
   }
 
   @keyframes slowMove {
     0%   { transform: scale(1) translate(0, 0); }
-    100% { transform: scale(1.07) translate(-1%, 1%); }
+    100% { transform: scale(1.10) translate(-1%, 1%); }
   }
 
   .vignette {
@@ -228,6 +228,15 @@
     box-shadow:
       0 0 10px rgba(80, 170, 255, 0.18),
       inset 0 0 8px rgba(0, 0, 0, 0.45);
+    text-decoration: none;
+  }
+
+  .game-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 9px;
+    display: block;
   }
 
   .game-tile .fire {
@@ -236,6 +245,7 @@
     right: -6px;
     font-size: 13px;
     filter: drop-shadow(0 0 4px #ff7a18);
+    pointer-events: none;
   }
 
   .click-hint {
@@ -460,7 +470,7 @@
     color: #a9c7e6;
   }
 
-  /* СПИСКИ С АВАТАРКАМИ */
+  /* СПИСКИ */
   .simple-list {
     list-style: none;
     display: flex;
@@ -544,6 +554,96 @@
     text-shadow: 0 0 10px rgba(120, 210, 255, 0.5);
   }
 
+  /* Раскрывающаяся инфа о турнире */
+  .event-info {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(6, 18, 36, 0.65);
+    border: 1px solid rgba(130, 200, 255, 0.25);
+    box-shadow: 0 0 18px rgba(80, 170, 255, 0.12);
+    display: none;
+  }
+
+  .event-info.open {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .event-info-row {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    color: #cfe8ff;
+    margin-bottom: 6px;
+  }
+
+  .event-info-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .event-info-label {
+    color: #7ab2ff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    min-width: 100px;
+    padding-top: 3px;
+  }
+
+  .event-info-val {
+    color: #eaf6ff;
+    line-height: 1.4;
+  }
+
+  .event-toggle {
+    cursor: pointer;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #cfeaff;
+    background: rgba(20, 50, 90, 0.65);
+    border: 1px solid rgba(140, 210, 255, 0.6);
+    box-shadow: 0 0 14px rgba(90, 180, 255, 0.3);
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+
+  .event-toggle:hover {
+    color: #fff;
+    box-shadow: 0 0 22px rgba(120, 210, 255, 0.65);
+    transform: translateY(-1px);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dual-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .dual-col {
+    min-width: 0;
+  }
+
+  .dual-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #9cc9ff;
+    text-align: center;
+    margin-bottom: 12px;
+    text-shadow: 0 0 12px rgba(110, 190, 255, 0.6);
+  }
+
+  @media (max-width: 900px) {
+    .dual-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
   @media (max-width: 900px) {
     #stats-view { padding: 16px; }
     .stats-layout {
@@ -558,12 +658,8 @@
       flex: 1 1 45%;
       text-align: center;
     }
-    .podium {
-      gap: 10px;
-    }
-    .podium-card, .podium-card.center {
-      width: 32%;
-    }
+    .podium { gap: 10px; }
+    .podium-card, .podium-card.center { width: 32%; }
     .podium-avatar, .podium-card.center .podium-avatar {
       width: 56px; height: 56px; font-size: 14px;
     }
@@ -608,11 +704,21 @@
         </div>
 
         <div class="games">
-          <div class="game-tile">🟩<span class="fire">🔥</span></div>
-          <div class="game-tile">⬜<span class="fire">🔥</span></div>
-          <div class="game-tile">🟧<span class="fire">🔥</span></div>
-          <div class="game-tile">🟥<span class="fire">🔥</span></div>
-          <div class="game-tile">🟢<span class="fire">🔥</span></div>
+          <a class="game-tile" href="#" title="Minecraft">
+            <img src="icons/minecraft.jpg" alt="Minecraft"
+                 onerror="this.style.display='none'; this.parentElement.textContent='🟩';">
+            <span class="fire">🔥</span>
+          </a>
+          <a class="game-tile" href="#" title="CS2">
+            <img src="icons/cs2.png" alt="CS2"
+                 onerror="this.style.display='none'; this.parentElement.textContent='⬜';">
+            <span class="fire">🔥</span>
+          </a>
+          <a class="game-tile" href="#" title="Dota 2">
+            <img src="icons/dota2.jpg" alt="Dota 2"
+                 onerror="this.style.display='none'; this.parentElement.textContent='🟧';">
+            <span class="fire">🔥</span>
+          </a>
         </div>
       </div>
     </div>
@@ -636,7 +742,7 @@
 
 <script src="stats.js"></script>
 <script>
-  /* ====== ФОНОВАЯ АНИМАЦИЯ ====== */
+  /* ====== ФОНОВАЯ АНИМАЦИЯ (старая, без тумана/луны) ====== */
   const canvas = document.getElementById('fx');
   const ctx = canvas.getContext('2d');
   let W, H;
@@ -763,38 +869,35 @@
   const S = window.SERVER_STATS || {};
 
   const CATEGORIES = [
-    {
-      id: 'popular',
-      label: 'ПОПУЛЯРНЫЕ',
-      type: 'podium',
-      podium: (S.popular && S.popular.podium) ? S.popular.podium : [],
-      rest: (S.popular && S.popular.rest) ? S.popular.rest : []
-    },
-    {
-      id: 'owners',
-      label: 'ВЛАДЕЛЬЦЫ',
-      type: 'list',
-      items: S.owners || []
-    },
-    {
-      id: 'voice',
-      label: 'ТОП ПО ВОЙСУ',
-      type: 'list',
-      items: S.voice || []
-    },
-    {
-      id: 'messages',
-      label: 'ТОП ПО СООБЩЕНИЯМ',
-      type: 'list',
-      items: S.messages || []
-    },
-    {
-      id: 'events',
-      label: 'ИВЕНТЫ',
-      type: 'list',
-      items: S.events || []
-    }
-  ];
+  {
+    id: 'popular',
+    label: 'ПОПУЛЯРНЫЕ',
+    type: 'podium',
+    podium: (S.popular && S.popular.podium) ? S.popular.podium : [],
+    rest: (S.popular && S.popular.rest) ? S.popular.rest : []
+  },
+  {
+    id: 'owners',
+    label: 'ВЛАДЕЛЬЦЫ',
+    type: 'list',
+    items: S.owners || []
+  },
+  {
+    id: 'activity',
+    label: 'ТОП АКТИВНОСТИ',
+    type: 'dual',
+    leftTitle: 'ПО ВОЙСУ',
+    rightTitle: 'ПО СООБЩЕНИЯМ',
+    leftItems: S.voice || [],
+    rightItems: S.messages || []
+  },
+  {
+    id: 'events',
+    label: 'ИВЕНТЫ',
+    type: 'list',
+    items: S.events || []
+  }
+];
 
   const heroView = document.getElementById('hero-view');
   const statsView = document.getElementById('stats-view');
@@ -849,12 +952,13 @@
     return initial;
   }
 
-  function renderCategory(id) {
+      function renderCategory(id) {
     const cat = CATEGORIES.find(c => c.id === id);
     if (!cat) return;
 
+    // 1. ПОДИУМ (Популярные)
     if (cat.type === 'podium') {
-      const podiumCards = cat.podium.map(p => `
+      const podiumCards = (cat.podium || []).map(p => `
         <div class="podium-card ${p.place === 1 ? 'center' : ''}">
           <div class="podium-avatar">${renderAvatar(p.avatar, p.name)}</div>
           <div class="podium-place">#${p.place}</div>
@@ -889,26 +993,96 @@
           ${restRows ? `<ul class="simple-list">${restRows}</ul>` : ''}
         </div>
       `;
-    } else {
-      const rows = (cat.items || []).map((it, i) => {
-        const avatarHtml = renderAvatar(it.avatar, it.name);
-        return `
-          <li class="simple-row">
-            <span class="simple-rank">#${i + 1}</span>
-            <div class="simple-who">
-              <div class="simple-avatar">${avatarHtml}</div>
-              <div class="simple-text">
-                <span class="simple-name">${it.name}</span>
-                <span class="simple-role">${it.role || ''}</span>
-              </div>
-            </div>
-            <span class="simple-val">${it.value}</span>
-          </li>
-        `;
-      }).join('');
-
-      mainPanel.innerHTML = `<ul class="simple-list">${rows}</ul>`;
+      return;
     }
+
+    // 2. ДВЕ КОЛОНКИ (Топ активности: войс + сообщения)
+    if (cat.type === 'dual') {
+      const renderCol = (title, items) => {
+        const rows = (items || []).map((it, i) => {
+          const avatarHtml = renderAvatar(it.avatar, it.name);
+          return `
+            <li class="simple-row">
+              <span class="simple-rank">#${i + 1}</span>
+              <div class="simple-who">
+                <div class="simple-avatar">${avatarHtml}</div>
+                <div class="simple-text">
+                  <span class="simple-name">${it.name}</span>
+                  <span class="simple-role">${it.role || ''}</span>
+                </div>
+              </div>
+              <span class="simple-val">${it.value}</span>
+            </li>
+          `;
+        }).join('');
+
+        return `
+          <div class="dual-col">
+            <div class="dual-title">${title}</div>
+            <ul class="simple-list">${rows}</ul>
+          </div>
+        `;
+      };
+
+      mainPanel.innerHTML = `
+        <div class="dual-wrap">
+          ${renderCol(cat.leftTitle, cat.leftItems)}
+          ${renderCol(cat.rightTitle, cat.rightItems)}
+        </div>
+      `;
+      return;
+    }
+
+    // 3. ОБЫЧНЫЕ СПИСКИ (Владельцы, Ивенты с кнопкой ПОДРОБНЕЕ)
+    const rows = (cat.items || []).map((it, i) => {
+      const avatarHtml = renderAvatar(it.avatar, it.name);
+
+      const toggleBtn = it.info
+        ? `<button class="event-toggle" data-idx="${i}">ПОДРОБНЕЕ</button>`
+        : '';
+
+      const infoBlock = it.info
+        ? `<div class="event-info" id="event-info-${i}">
+             <div class="event-info-row"><span class="event-info-label">ДАТА</span><span class="event-info-val">${it.info.date || '—'}</span></div>
+             <div class="event-info-row"><span class="event-info-label">ВРЕМЯ</span><span class="event-info-val">${it.info.time || '—'}</span></div>
+             <div class="event-info-row"><span class="event-info-label">ФОРМАТ</span><span class="event-info-val">${it.info.format || '—'}</span></div>
+             <div class="event-info-row"><span class="event-info-label">ПРИЗ</span><span class="event-info-val">${it.info.prize || '—'}</span></div>
+             <div class="event-info-row"><span class="event-info-label">ПРАВИЛА</span><span class="event-info-val">${it.info.rules || '—'}</span></div>
+             <div class="event-info-row"><span class="event-info-label">СТАТУС</span><span class="event-info-val">${it.info.status || '—'}</span></div>
+           </div>`
+        : '';
+
+      return `
+        <li class="simple-row">
+          <span class="simple-rank">#${i + 1}</span>
+          <div class="simple-who">
+            <div class="simple-avatar">${avatarHtml}</div>
+            <div class="simple-text">
+              <span class="simple-name">${it.name}</span>
+              <span class="simple-role">${it.role || ''}</span>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="simple-val">${it.value}</span>
+            ${toggleBtn}
+          </div>
+          ${infoBlock}
+        </li>
+      `;
+    }).join('');
+
+    mainPanel.innerHTML = `<ul class="simple-list">${rows}</ul>`;
+
+    mainPanel.querySelectorAll('.event-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = btn.dataset.idx;
+        const block = document.getElementById('event-info-' + idx);
+        if (block) {
+          block.classList.toggle('open');
+          btn.textContent = block.classList.contains('open') ? 'СКРЫТЬ' : 'ПОДРОБНЕЕ';
+        }
+      });
+    });
   }
 </script>
 </body>
