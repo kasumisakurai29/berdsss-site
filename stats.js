@@ -41,19 +41,20 @@ window.SERVER_STATS = {
     { name: 'sahur tun tun', role: 'сообщений в чате', value: '611', avatar: 'avatars/qrwks.jpg' }
   ],
 
-    events: [
-    {
-      name: 'Ночной турнир',
-      role: 'ближайшее событие',
-      value: 'скоро',
-      info: {
-        date: '',
-        time: '',
-        format: '',
-        prize: '',
-        rules: 'Без читов и багов. Заходить в назначенное время.',
-        status: 'Регистрация скоро откроется'
-      }
+  events: [
+  {
+    name: 'Ночной турнир',
+    role: 'ближайшее событие',
+    value: 'скоро',
+    registerUrl: 'https://forms.gle/XdNUKCiRKJziaEDs8',
+    info: {
+      date: '-',
+      time: '-',
+      format: '-',
+      prize: '-',
+      rules: 'Без читов и багов.',
+      status: 'Регистрация закрыта'
     }
-  ]
+  }
+]
 };

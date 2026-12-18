@@ -247,7 +247,7 @@
     filter: drop-shadow(0 0 4px #ff7a18);
     pointer-events: none;
   }
-
+  
   .click-hint {
     margin-top: 34px;
     font-family: 'Press Start 2P', monospace;
@@ -638,7 +638,41 @@
     margin-bottom: 12px;
     text-shadow: 0 0 12px rgba(110, 190, 255, 0.6);
   }
+  .join-btn-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #062012;
+    background: linear-gradient(180deg, #512faf 0%, #161a5ad0 100%);
+    border: 1px solid rgba(52, 59, 163, 0.65);
+    box-shadow:
+      0 4px 0 #4539af,
+      0 6px 18px rgba(0, 0, 0, 0.5),
+      0 0 20px rgba(104, 128, 207, 0.45);
+    transition: transform 0.15s, filter 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
 
+  .join-btn-inline:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow:
+      0 6px 0 #2e3994,
+      0 8px 22px rgba(0, 0, 0, 0.55),
+      0 0 28px rgba(116, 122, 204, 0.7);
+  }
+
+  .join-btn-inline:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #16652d;
+  }
   @media (max-width: 900px) {
     .dual-wrap {
       grid-template-columns: 1fr;
@@ -719,6 +753,9 @@
                  onerror="this.style.display='none'; this.parentElement.textContent='🟧';">
             <span class="fire">🔥</span>
           </a>
+            <a class="join-btn-inline" href="https://discord.gg/RyA9jdwG5" target="_blank" rel="noopener">
+    ВСТУПИТЬ
+  </a>
         </div>
       </div>
     </div>
@@ -1049,6 +1086,7 @@
              <div class="event-info-row"><span class="event-info-label">ПРИЗ</span><span class="event-info-val">${it.info.prize || '—'}</span></div>
              <div class="event-info-row"><span class="event-info-label">ПРАВИЛА</span><span class="event-info-val">${it.info.rules || '—'}</span></div>
              <div class="event-info-row"><span class="event-info-label">СТАТУС</span><span class="event-info-val">${it.info.status || '—'}</span></div>
+             ${it.registerUrl ? `<a class="event-toggle" href="${it.registerUrl}" target="_blank" rel="noopener" style="display:inline-block; margin-top:10px; text-decoration:none;">ЗАРЕГИСТРИРОВАТЬСЯ</a>` : ''}
            </div>`
         : '';
 
