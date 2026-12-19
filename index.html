@@ -673,6 +673,65 @@
     transform: translateY(2px);
     box-shadow: 0 2px 0 #16652d;
   }
+    .sidebar-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .server-about {
+    background: rgba(8, 20, 38, 0.55);
+    border: 1px solid rgba(130, 200, 255, 0.3);
+    border-radius: 12px;
+    padding: 14px 15px;
+    box-shadow: 0 0 14px rgba(80, 170, 255, 0.12);
+    backdrop-filter: blur(3px);
+  }
+
+  .about-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #9cc9ff;
+    text-shadow: 0 0 10px rgba(110, 190, 255, 0.6);
+    margin-bottom: 10px;
+  }
+
+  .about-text {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cfe8ff;
+    margin-bottom: 12px;
+  }
+
+  .about-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #eaf6ff;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(130, 200, 255, 0.14);
+  }
+
+  .about-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .about-row span {
+    color: #7ab2ff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .about-row b {
+    font-weight: 600;
+    color: #eaf6ff;
+    text-align: right;
+  }
   @media (max-width: 900px) {
     .dual-wrap {
       grid-template-columns: 1fr;
@@ -771,8 +830,30 @@
       <div></div>
     </div>
 
-    <div class="stats-layout">
-      <div class="sidebar" id="sidebar"></div>
+        <div class="stats-layout">
+      <div class="sidebar-col">
+        <div class="sidebar" id="sidebar"></div>
+
+        <div class="server-about">
+          <div class="about-title">О СЕРВЕРЕ</div>
+          <p class="about-text">
+            BERDSSS — Сообщество для поиска тиммейтов или просто хочешь поболтать? Этот сервер создан для тех, кто любит игры, турниры и живое общение! У нас есть поиск напарников на любой вкус, регулярные турниры и соревнования, ламповые беседы на любые темы, а также обсуждения кино, аниме и музыки. Залетай — здесь ты точно найдёшь общие интересы!.
+          </p>
+          <div class="about-row">
+            <span>Основан</span>
+            <b>май 2026 г.</b>
+          </div>
+          <div class="about-row">
+            <span>Тематика</span>
+            <b>игры / общение / ивенты</b>
+          </div>
+          <div class="about-row">
+            <span>Формат</span>
+            <b>24/7 онлайн</b>
+          </div>
+        </div>
+      </div>
+
       <div class="main-panel" id="main-panel"></div>
     </div>
   </div>
